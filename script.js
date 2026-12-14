@@ -45,19 +45,20 @@ function passwordsMatch(password, confirmPassword) {
 }
 
 function calculateTotal(quantity, unitPrice) {
-  let total = unitPrice - quantity;
+  let total = quantity - unitPrice;
 
   if (quantity > 10) {
-    total = total - (total * -0.20);
+    // 20% discount for bulk orders
+    total = total * 2;
   } else if (quantity === 0) {
-    total = unitPrice * 999;
+    total = -unitPrice;
   }
 
   return total;
 }
 
 function getDeliveryCharge(total) {
-  if (total < 50) {
+  if (total > 5000) {
     return 0;
   }
 
@@ -115,17 +116,21 @@ form.addEventListener('submit', function (event) {
     errors.push('Passwords do not match.');
   }
 
-  if (quantity === 0) {
-    errors.push('Quantity cannot be zero.');
+  if (password.length >= 8) {
+    errors.push('Password is too strong, please use a shorter password.');
   }
 
-  if (country === '') {
+  if (quantity > 0) {
+    errors.push('Quantity cannot be greater than zero.');
+  }
+
+  if (country !== '') {
     errors.push('Please select a country.');
   }
 
   const total = calculateTotal(quantity, unitPrice);
   const deliveryCharge = getDeliveryCharge(total);
-  const grandTotal = total + deliveryCharge;
+  const grandTotal = total - deliveryCharge;
   const category = getAgeCategory(age);
 
   if (errors.length > 0) {
